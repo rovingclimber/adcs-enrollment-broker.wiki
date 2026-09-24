@@ -1,6 +1,23 @@
 # AD CS Enrollment Broker
 
-AD CS Enrollment Broker is a policy and registration-authority layer between native Windows certificate-enrollment clients and Microsoft Active Directory Certificate Services (AD CS). It implements the supported portions of MS-XCEP and MS-WSTEP while keeping certificate identity under server-side policy.
+## The authorization problem
+
+EAP-TLS proves that an endpoint holds a trusted private key, but authorization often needs stable facts such as what the endpoint is, what it is used for, or which access role it is eligible to receive. A conventional identity certificate may not carry those facts.
+
+```mermaid
+flowchart LR
+    E[Endpoints with identity certificates] --> R[RADIUS or policy service]
+    R -->|local copy| M[(Large identity-to-use mappings)]
+    R -->|or live lookup| A[Asset or policy API]
+    M --> P[Role, VLAN, or access policy]
+    A --> P
+```
+
+Without governed facts in the credential, the policy service must maintain a large synchronized mapping or depend on another live system during every authentication. An API outage, latency spike, or integration failure can then affect authentication across the estate.
+
+## The broker approach
+
+AD CS Enrollment Broker moves fact resolution to enrollment and renewal. It is a policy and registration-authority layer between native Windows certificate-enrollment clients and Microsoft Active Directory Certificate Services (AD CS). It implements the supported portions of MS-XCEP and MS-WSTEP while keeping certificate identity under server-side policy.
 
 ```mermaid
 flowchart LR
@@ -11,9 +28,13 @@ flowchart LR
     B -->|approved signing intent| S[Isolated signer]
     C -->|issued certificate| B
     B -->|validated certificate| W
+    W -->|EAP-TLS certificate| R[RADIUS or policy service]
+    R -->|validate certificate and evaluate claims| P[Role, VLAN, or access policy]
 ```
 
-The client generates and retains its private key. The broker authenticates the requester, resolves authoritative identity and facts, replaces client-supplied certificate claims with approved values, and validates the CA result before returning it.
+The client generates and retains its private key. The broker authenticates the requester, resolves authoritative identity and governed facts, replaces client-supplied certificate claims with approved values, and validates the CA result before returning it. RADIUS can apply compact local rules to those claims without calling the broker or facts service during each authentication.
+
+The certificate is a signed snapshot, not a live database record. A later fact change affects access through renewal, replacement, revocation, expiry, or separate relying-party policy. RADIUS or the other relying party always makes the final authorization decision. Read the full [problem and solution story](https://rovingclimber.github.io/adcs-enrollment-broker/why/).
 
 ## Supported enrollment paths
 
