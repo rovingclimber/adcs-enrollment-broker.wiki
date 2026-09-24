@@ -13,6 +13,7 @@
 
 ---
 
+- [Documentation site](https://rovingclimber.github.io/adcs-enrollment-broker/)
 - [Source repository](https://github.com/rovingclimber/adcs-enrollment-broker)
 - [Canonical docs](https://github.com/rovingclimber/adcs-enrollment-broker/tree/main/docs)
 - [Report a vulnerability](https://github.com/rovingclimber/adcs-enrollment-broker/security/advisories/new)

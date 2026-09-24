@@ -46,6 +46,7 @@ The default configuration is deliberately non-operational: it exposes a loopback
 
 ## Project links
 
+- [Documentation site](https://rovingclimber.github.io/adcs-enrollment-broker/)
 - [Source repository](https://github.com/rovingclimber/adcs-enrollment-broker)
 - [Canonical documentation](https://github.com/rovingclimber/adcs-enrollment-broker/blob/main/docs/index.md)
 - [Security policy](https://github.com/rovingclimber/adcs-enrollment-broker/blob/main/SECURITY.md)
